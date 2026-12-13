@@ -7,7 +7,7 @@ use crossterm::event::{poll, read, Event};
 use std::env;
 use std::time::Duration;
 
-const DDP_HOST: &str = "192.168.178.63:4048"; // matrix
+const DDP_HOST: &str = "pixled.fritz.box:4048"; // resolved by the router's DNS
 
 //const DDP_HOST: &str = "192.168.178.69:4048";
 const OUTPUT_SIZE: u32 = 64;
