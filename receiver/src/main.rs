@@ -37,16 +37,17 @@ use hub75_task::{Hub75Peripherals, hub75_task};
 mod ddp;
 mod display_task;
 mod hub75_task;
-mod mdns;
 mod wifi;
 
 esp_bootloader_esp_idf::esp_app_desc!();
 
 pub(crate) const ROWS: usize = 64;
 pub(crate) const COLS: usize = 64;
-/// One RGB888 frame, row-major, as `pixled-rs` sends it.
+/// One RGB888 frame, row-major, as the sender sends it.
 pub(crate) const FRAME_BYTES: usize = ROWS * COLS * 3;
-/// mDNS name: the sender can use `<HOSTNAME>.local` instead of an IP.
+/// Hostname sent with the DHCP request (option 12). Routers that register DHCP
+/// names in their DNS, like the Fritz!Box (`pixled.fritz.box`), then resolve it.
+/// At most 32 bytes.
 pub(crate) const HOSTNAME: &str = "pixled";
 /// Standard DDP port.
 pub(crate) const DDP_PORT: u16 = 4048;
@@ -161,12 +162,11 @@ async fn main(spawner: Spawner) {
     if let Some(config) = stack.config_v4() {
         let ip = config.address.address();
         println!(
-            "Listening for DDP on {}:{} ({}.local)",
+            "Listening for DDP on {}:{} (hostname {})",
             ip, DDP_PORT, HOSTNAME
         );
         LOCAL_IP.lock(|cell| cell.set(Some(ip)));
     }
-    spawner.spawn(mdns::mdns_task(stack).unwrap());
 
     ddp::receive_frames(stack).await
 }

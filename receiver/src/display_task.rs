@@ -73,11 +73,8 @@ fn draw_idle(fb: &mut FBType) {
         }
     }
 
-    let mut name: heapless::String<16> = heapless::String::new();
-    let _ = write!(name, "{}.local", HOSTNAME);
-
     let center = (ROWS / 2) as i32;
-    for (line, text) in [(-12, "DDP"), (-4, name.as_str()), (4, ip.as_str())] {
+    for (line, text) in [(-12, "DDP"), (-4, HOSTNAME), (4, ip.as_str())] {
         let x = (COLS as i32 - text.len() as i32 * 4) / 2;
         let _ =
             Text::with_baseline(text, Point::new(x, center + line), style, Baseline::Top).draw(fb);
