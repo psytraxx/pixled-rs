@@ -22,7 +22,7 @@ Edit the constants at the top of `sender/src/main.rs`:
 
 | Constant | Default | Description |
 |---|---|---|
-| `DDP_HOST` | `pixled.local:4048` | Host (mDNS name or IP) and port of the DDP display |
+| `DDP_HOST` | `pixled.fritz.box:4048` | Host (DNS name or IP) and port of the DDP display |
 | `OUTPUT_SIZE` | `64` | Output resolution sent to the display (pixels) |
 | `GAMMA` | `2.0` | Gamma correction exponent applied to each pixel |
 | `FRAME_INTERVAL_MS` | `10` | Polling interval per frame loop iteration (ms) |
@@ -44,15 +44,14 @@ Press any key to stop the stream.
 A `no_std` firmware for an ESP32-S3 driving the 64×64 HUB75 panel (same board
 and pin-out as [mario-clock-rs](https://github.com/psytraxx/mario-clock-rs)).
 It joins WiFi, listens for DDP on UDP port 4048, and draws each completed frame
-(push flag). It answers mDNS queries for `pixled.local` (`HOSTNAME` in
-`receiver/src/main.rs`), which is the sender's default `DDP_HOST`. With no
-stream for 2 s it shows an idle screen with its name and IP address.
+(push flag). With no stream for 2 s it shows an idle screen with its name and
+IP address.
 
-The sender resolves the name through the system resolver, so `.local` lookups
-must work on the PC: systemd-resolved with mDNS enabled, or Avahi with
-`nss-mdns`. Check with `resolvectl query pixled.local` or
-`getent hosts pixled.local`. If that is not available, put the IP from the idle
-screen into `DDP_HOST` instead.
+The sender's default `DDP_HOST` is `pixled.fritz.box`, the name the router's
+DNS gives the board. The board also answers mDNS for `pixled.local`
+(`HOSTNAME` in `receiver/src/main.rs`), but that only works where the WiFi
+delivers multicast from the PC to the board. If neither name resolves, put the
+IP from the idle screen into `DDP_HOST`.
 
 Needs the Espressif Xtensa toolchain (`espup`) and `espflash`:
 
