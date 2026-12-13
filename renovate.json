@@ -17,5 +17,15 @@
       "security"
     ],
     "automerge": true
-  }
+  },
+  "packageRules": [
+    {
+      "description": "One PR for all GitHub Actions updates, majors included",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "groupName": "github actions",
+      "separateMajorMinor": false
+    }
+  ]
 }
