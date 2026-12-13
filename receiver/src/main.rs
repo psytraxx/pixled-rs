@@ -37,6 +37,7 @@ use hub75_task::{Hub75Peripherals, hub75_task};
 mod ddp;
 mod display_task;
 mod hub75_task;
+mod mdns;
 mod wifi;
 
 esp_bootloader_esp_idf::esp_app_desc!();
@@ -45,6 +46,8 @@ pub(crate) const ROWS: usize = 64;
 pub(crate) const COLS: usize = 64;
 /// One RGB888 frame, row-major, as `pixled-rs` sends it.
 pub(crate) const FRAME_BYTES: usize = ROWS * COLS * 3;
+/// mDNS name: the sender can use `<HOSTNAME>.local` instead of an IP.
+pub(crate) const HOSTNAME: &str = "pixled";
 /// Standard DDP port.
 pub(crate) const DDP_PORT: u16 = 4048;
 /// Bit planes per colour channel. 6 gives 64 levels at ~155 Hz refresh; each
@@ -157,9 +160,13 @@ async fn main(spawner: Spawner) {
 
     if let Some(config) = stack.config_v4() {
         let ip = config.address.address();
-        println!("Listening for DDP on {}:{}", ip, DDP_PORT);
+        println!(
+            "Listening for DDP on {}:{} ({}.local)",
+            ip, DDP_PORT, HOSTNAME
+        );
         LOCAL_IP.lock(|cell| cell.set(Some(ip)));
     }
+    spawner.spawn(mdns::mdns_task(stack).unwrap());
 
     ddp::receive_frames(stack).await
 }

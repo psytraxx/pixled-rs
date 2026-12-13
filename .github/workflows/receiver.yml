@@ -45,8 +45,6 @@ jobs:
           buildtargets: esp32s3
           ldproxy: false
       - uses: mozilla-actions/sccache-action@v0.0.11
-      - name: Copy config.toml
-        run: cp .cargo/config.toml.example .cargo/config.toml
       - name: Format
         run: cargo fmt --all -- --check
       - name: Clippy

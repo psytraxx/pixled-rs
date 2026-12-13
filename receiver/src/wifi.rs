@@ -10,7 +10,8 @@ use esp_radio::wifi::{
 
 use static_cell::StaticCell;
 
-static STACK_RESOURCES: StaticCell<StackResources<3>> = StaticCell::new();
+/// Sockets: DHCP, DDP, mDNS, plus one spare.
+static STACK_RESOURCES: StaticCell<StackResources<4>> = StaticCell::new();
 
 /// Delay before retrying a failed association attempt.
 const RECONNECT_DELAY: Duration = Duration::from_secs(5);

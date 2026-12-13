@@ -1,4 +1,5 @@
 fn main() {
+    load_dotenv();
     linker_be_nice();
     // make sure linkall.x is the last linker script (otherwise might cause problems with flip-link)
     println!("cargo:rustc-link-arg=-Tlinkall.x");
@@ -55,4 +56,38 @@ fn linker_be_nice() {
         "cargo:rustc-link-arg=-Wl,--error-handling-script={}",
         std::env::current_exe().unwrap().display()
     );
+}
+
+/// Passes `WIFI_SSID` / `WIFI_PSK` from `.env` to the `env!` calls in the
+/// firmware. A variable already set in the environment (e.g. in CI) wins.
+fn load_dotenv() {
+    const KEYS: [&str; 2] = ["WIFI_SSID", "WIFI_PSK"];
+    println!("cargo:rerun-if-changed=.env");
+    for key in KEYS {
+        println!("cargo:rerun-if-env-changed={key}");
+    }
+
+    let Ok(contents) = std::fs::read_to_string(".env") else {
+        return;
+    };
+    for line in contents.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let Some((key, value)) = line.split_once('=') else {
+            continue;
+        };
+        let key = key.trim().trim_start_matches("export ").trim();
+        if !KEYS.contains(&key) || std::env::var_os(key).is_some() {
+            continue;
+        }
+        let value = value.trim();
+        let value = value
+            .strip_prefix('"')
+            .and_then(|v| v.strip_suffix('"'))
+            .or_else(|| value.strip_prefix('\'').and_then(|v| v.strip_suffix('\'')))
+            .unwrap_or(value);
+        println!("cargo:rustc-env={key}={value}");
+    }
 }

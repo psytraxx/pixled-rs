@@ -14,7 +14,9 @@ use esp_hal::system::Cpu;
 use esp_println::println;
 use static_cell::StaticCell;
 
-use crate::{COLS, FBType, FRAME, FRAME_BYTES, FRAME_READY, FrameBufferExchange, LOCAL_IP, ROWS};
+use crate::{
+    COLS, FBType, FRAME, FRAME_BYTES, FRAME_READY, FrameBufferExchange, HOSTNAME, LOCAL_IP, ROWS,
+};
 
 /// With no frame for this long, switch to the idle screen.
 const IDLE_TIMEOUT: Duration = Duration::from_secs(2);
@@ -71,7 +73,13 @@ fn draw_idle(fb: &mut FBType) {
         }
     }
 
+    let mut name: heapless::String<16> = heapless::String::new();
+    let _ = write!(name, "{}.local", HOSTNAME);
+
     let center = (ROWS / 2) as i32;
-    let _ = Text::with_baseline("DDP", Point::new(26, center - 8), style, Baseline::Top).draw(fb);
-    let _ = Text::with_baseline(ip.as_str(), Point::new(2, center), style, Baseline::Top).draw(fb);
+    for (line, text) in [(-12, "DDP"), (-4, name.as_str()), (4, ip.as_str())] {
+        let x = (COLS as i32 - text.len() as i32 * 4) / 2;
+        let _ =
+            Text::with_baseline(text, Point::new(x, center + line), style, Baseline::Top).draw(fb);
+    }
 }
