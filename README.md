@@ -47,11 +47,11 @@ It joins WiFi, listens for DDP on UDP port 4048, and draws each completed frame
 (push flag). With no stream for 2 s it shows an idle screen with its name and
 IP address.
 
-The sender's default `DDP_HOST` is `pixled.fritz.box`, the name the router's
-DNS gives the board. The board also answers mDNS for `pixled.local`
-(`HOSTNAME` in `receiver/src/main.rs`), but that only works where the WiFi
-delivers multicast from the PC to the board. If neither name resolves, put the
-IP from the idle screen into `DDP_HOST`.
+The board sends `pixled` as its hostname with the DHCP request (`HOSTNAME` in
+`receiver/src/main.rs`). Routers that put DHCP names into their DNS resolve it;
+on a Fritz!Box that is `pixled.fritz.box`, the sender's default `DDP_HOST`. With
+another router, use its local domain, or put the IP from the idle screen into
+`DDP_HOST`.
 
 Needs the Espressif Xtensa toolchain (`espup`) and `espflash`:
 
@@ -71,7 +71,6 @@ Panel brightness, bit planes and pixel clock are constants at the top of
 
 - `src/main.rs` — hardware setup, core 1 display tasks, WiFi bring-up
 - `src/ddp.rs` — UDP listener, assembles packets into frames
-- `src/mdns.rs` — minimal mDNS responder for `pixled.local`
 - `src/display_task.rs` — draws frames or the idle screen
 - `src/hub75_task.rs` — DMA-driven HUB75 refresh
 - `src/wifi.rs` — WiFi station with auto-reconnect

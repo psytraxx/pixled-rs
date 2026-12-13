@@ -10,8 +10,8 @@ use esp_radio::wifi::{
 
 use static_cell::StaticCell;
 
-/// Sockets: DHCP, DDP, mDNS, plus one spare.
-static STACK_RESOURCES: StaticCell<StackResources<4>> = StaticCell::new();
+/// Sockets: DHCP, DDP, plus one spare.
+static STACK_RESOURCES: StaticCell<StackResources<3>> = StaticCell::new();
 
 /// Delay before retrying a failed association attempt.
 const RECONNECT_DELAY: Duration = Duration::from_secs(5);
@@ -36,7 +36,12 @@ pub async fn connect_to_wifi(
     )
     .inspect_err(|e| println!("Failed to create WiFi controller: {:?}", e))?;
 
-    let dhcp_config = DhcpConfig::default();
+    let mut dhcp_config = DhcpConfig::default();
+    dhcp_config.hostname = Some(
+        crate::HOSTNAME
+            .try_into()
+            .expect("HOSTNAME longer than 32 bytes"),
+    );
     let config = Config::dhcpv4(dhcp_config);
 
     println!("Initialize network stack");
