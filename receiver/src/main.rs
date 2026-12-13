@@ -43,7 +43,7 @@ esp_bootloader_esp_idf::esp_app_desc!();
 
 pub(crate) const ROWS: usize = 64;
 pub(crate) const COLS: usize = 64;
-/// One RGB888 frame, row-major, as `pixled-rs` sends it.
+/// One RGB888 frame, row-major, as the sender sends it.
 pub(crate) const FRAME_BYTES: usize = ROWS * COLS * 3;
 /// Hostname sent with the DHCP request (option 12). Routers that register DHCP
 /// names in their DNS, like the Fritz!Box (`pixled.fritz.box`), then resolve it.

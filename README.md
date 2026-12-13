@@ -1,4 +1,4 @@
-# pixled-rs
+# webcam-led-matrix-rs
 
 Captures a webcam feed and streams it live to a 64×64 LED matrix display using the [DDP protocol](http://www.3waylabs.com/ddp/).
 
