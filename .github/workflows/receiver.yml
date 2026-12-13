@@ -53,6 +53,8 @@ jobs:
         run: cargo clippy --release -- -D warnings
       - name: Build release
         run: cargo build --release
+      - name: sccache stats
+        run: ${SCCACHE_PATH} --show-stats
       # The ELF is what espflash takes: `espflash flash --monitor pixled-receiver`.
       - uses: actions/upload-artifact@v4
         with:

@@ -18,6 +18,8 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  SCCACHE_GHA_ENABLED: "true"
+  RUSTC_WRAPPER: "sccache"
 
 defaults:
   run:
@@ -32,9 +34,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: sender
+      - uses: mozilla-actions/sccache-action@v0.0.11
       # nokhwa's V4L2 backend generates bindings with bindgen.
       - name: Install system dependencies
         run: sudo apt-get update && sudo apt-get install -y libclang-dev
@@ -46,6 +46,8 @@ jobs:
         run: cargo test --all-features
       - name: Build release
         run: cargo build --release
+      - name: sccache stats
+        run: ${SCCACHE_PATH} --show-stats
       - uses: actions/upload-artifact@v4
         with:
           name: pixled-sender-linux-x86_64
